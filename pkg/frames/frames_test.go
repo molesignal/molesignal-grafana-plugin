@@ -245,7 +245,7 @@ func TestTraceFrameHasTheFieldsOfTheTraceView(t *testing.T) {
 func TestServiceGraphSumsBucketsPerEdge(t *testing.T) {
 	p95 := int64(20_000)
 	graph := &molesignal.ServiceGraph{Edges: []molesignal.GraphEdge{
-		{ClientService: "web", ServerService: "api", RequestCount: 60, ErrorCount: 6, P95Us: &p95},
+		{ClientService: "web", ServerService: "api", RequestCount: 60, ErrorCount: 6, P95Time: &p95},
 		{ClientService: "web", ServerService: "api", RequestCount: 60, ErrorCount: 0},
 	}}
 

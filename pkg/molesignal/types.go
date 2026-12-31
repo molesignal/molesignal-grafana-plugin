@@ -257,10 +257,10 @@ type GraphEdge struct {
 	ServerService string `json:"serverService"`
 	RequestCount  int64  `json:"requestCount"`
 	ErrorCount    int64  `json:"errorCount"`
-	// P50Us, P95Us and P99Us are microseconds.
-	P50Us *int64 `json:"p50Us"`
-	P95Us *int64 `json:"p95Us"`
-	P99Us *int64 `json:"p99Us"`
+	// P50Time, P95Time and P99Time are microseconds.
+	P50Time *int64 `json:"p50Time"`
+	P95Time *int64 `json:"p95Time"`
+	P99Time *int64 `json:"p99Time"`
 }
 
 // Version is the build of the MoleSignal answering.

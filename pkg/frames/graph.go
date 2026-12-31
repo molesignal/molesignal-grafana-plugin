@@ -19,8 +19,8 @@ func (t *callTotals) add(edge molesignal.GraphEdge) {
 	t.errors += edge.ErrorCount
 
 	// A window's p95 is read as its slowest bucket's: an upper bound.
-	if edge.P95Us != nil && *edge.P95Us > t.p95Us {
-		t.p95Us = *edge.P95Us
+	if edge.P95Time != nil && *edge.P95Time > t.p95Us {
+		t.p95Us = *edge.P95Time
 	}
 }
 
