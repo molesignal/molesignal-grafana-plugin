@@ -19,7 +19,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: grafana/plugin-actions/build-plugin@build-plugin/v1.2.0
+      - uses: grafana/plugin-actions/build-plugin@build-plugin/v3.0.0
         # Signs the plugin when the repository has the GRAFANA_ACCESS_POLICY_TOKEN secret: an
         # access policy token with the plugins:write scope, issued by the Grafana Cloud
         # organization `molesignal`. Without it the release carries an unsigned plugin.
