@@ -20,7 +20,8 @@ test('a logs query shows the stream picker', async ({ panelEditPage, readProvisi
   const row = panelEditPage.getQueryEditorRow('A');
   await row.getByRole('radio', { name: 'Logs', exact: true }).check();
 
-  await expect(row.getByLabel('Stream')).toBeVisible();
+  // The label beside the picker: Grafana 12's Combobox does not put its aria-label on the input.
+  await expect(row.getByText('Stream', { exact: true })).toBeVisible();
 });
 
 test('a PromQL query is answered by MoleSignal', async ({ panelEditPage, readProvisionedDataSource, page }) => {
