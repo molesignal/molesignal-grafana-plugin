@@ -93,12 +93,12 @@ func (d *Datasource) logsVolume(ctx context.Context, r request) backend.DataResp
 	bucket := bucketWidth(r.query.Interval, r.span())
 
 	histogram, err := d.client.LogHistogram(ctx, molesignal.LogHistogramRequest{
-		Stream:       stream,
-		From:         r.from(),
-		To:           r.to(),
-		Expression:   strings.TrimSpace(r.model.Expr),
-		BucketMicros: bucket.Microseconds(),
-		OriginMicros: alignDown(r.query.TimeRange.From, bucket).UnixMicro(),
+		Stream:     stream,
+		From:       r.from(),
+		To:         r.to(),
+		Expression: strings.TrimSpace(r.model.Expr),
+		BucketTime: bucket.Microseconds(),
+		OriginTime: alignDown(r.query.TimeRange.From, bucket).UnixMicro(),
 	})
 
 	if err != nil {

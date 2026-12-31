@@ -99,13 +99,13 @@ func (d *Datasource) red(ctx context.Context, r request) backend.DataResponse {
 
 	bucket := bucketWidth(r.query.Interval, r.span())
 	params := molesignal.REDParams{
-		From:         r.from(),
-		To:           r.to(),
-		Expression:   strings.TrimSpace(r.model.Expr),
-		BucketMicros: bucket.Microseconds(),
-		OriginMicros: alignDown(r.query.TimeRange.From, bucket).UnixMicro(),
-		Scope:        r.model.Scope,
-		By:           strings.TrimSpace(r.model.Breakdown),
+		From:       r.from(),
+		To:         r.to(),
+		Expression: strings.TrimSpace(r.model.Expr),
+		BucketTime: bucket.Microseconds(),
+		OriginTime: alignDown(r.query.TimeRange.From, bucket).UnixMicro(),
+		Scope:      r.model.Scope,
+		By:         strings.TrimSpace(r.model.Breakdown),
 	}
 
 	if params.By == "" {

@@ -63,27 +63,30 @@ type LogPage struct {
 
 // LogHistogramRequest counts the records of a log read in buckets.
 type LogHistogramRequest struct {
-	Stream       string `json:"stream"`
-	From         int64  `json:"from"`
-	To           int64  `json:"to"`
-	Expression   string `json:"expression,omitempty"`
-	BucketMicros int64  `json:"bucketMicros"`
-	OriginMicros int64  `json:"originMicros"`
+	Stream     string `json:"stream"`
+	From       int64  `json:"from"`
+	To         int64  `json:"to"`
+	Expression string `json:"expression,omitempty"`
+	// BucketTime is the width of a bucket and OriginTime where the buckets
+	// start, both in microseconds.
+	BucketTime int64 `json:"bucketTime"`
+	OriginTime int64 `json:"originTime"`
 }
 
 // LogHistogram is a count of records per bucket, errors apart when `Split`.
 type LogHistogram struct {
-	BucketMicros int64             `json:"bucketMicros"`
-	Buckets      []HistogramBucket `json:"buckets"`
-	Split        bool              `json:"split"`
-	Unavailable  string            `json:"unavailable"`
+	BucketTime  int64             `json:"bucketTime"`
+	Buckets     []HistogramBucket `json:"buckets"`
+	Split       bool              `json:"split"`
+	Unavailable string            `json:"unavailable"`
 }
 
 // HistogramBucket is one bar of a histogram.
 type HistogramBucket struct {
-	StartMicros int64 `json:"startMicros"`
-	Total       int64 `json:"total"`
-	Errors      int64 `json:"errors"`
+	// StartTime is the start of the bucket, in epoch microseconds.
+	StartTime int64 `json:"startTime"`
+	Total     int64 `json:"total"`
+	Errors    int64 `json:"errors"`
 }
 
 // SearchAroundRequest asks for the records around one record.
@@ -193,13 +196,13 @@ type TraceSummary struct {
 
 // REDParams are the parameters of the RED reads.
 type REDParams struct {
-	From         int64
-	To           int64
-	Expression   string
-	BucketMicros int64
-	OriginMicros int64
-	Scope        string
-	By           string
+	From       int64
+	To         int64
+	Expression string
+	BucketTime int64
+	OriginTime int64
+	Scope      string
+	By         string
 }
 
 // Figures are the rate, errors and duration of a set of requests.
@@ -214,16 +217,17 @@ type Figures struct {
 
 // REDBucket is the figures of one bucket.
 type REDBucket struct {
-	StartMicros int64 `json:"startMicros"`
+	// StartTime is the start of the bucket, in epoch microseconds.
+	StartTime int64 `json:"startTime"`
 	Figures
 }
 
 // RED is the figures of the requests a trace query matches.
 type RED struct {
-	BucketMicros int64       `json:"bucketMicros"`
-	Total        Figures     `json:"total"`
-	Buckets      []REDBucket `json:"buckets"`
-	Unavailable  string      `json:"unavailable"`
+	BucketTime  int64       `json:"bucketTime"`
+	Total       Figures     `json:"total"`
+	Buckets     []REDBucket `json:"buckets"`
+	Unavailable string      `json:"unavailable"`
 }
 
 // REDGroup is the figures of the requests with one value of a field.
@@ -235,11 +239,11 @@ type REDGroup struct {
 
 // REDBreakdown is the figures of each value of a field.
 type REDBreakdown struct {
-	Field        string     `json:"field"`
-	BucketMicros int64      `json:"bucketMicros"`
-	Groups       []REDGroup `json:"groups"`
-	More         bool       `json:"more"`
-	Unavailable  string     `json:"unavailable"`
+	Field       string     `json:"field"`
+	BucketTime  int64      `json:"bucketTime"`
+	Groups      []REDGroup `json:"groups"`
+	More        bool       `json:"more"`
+	Unavailable string     `json:"unavailable"`
 }
 
 // ServiceGraph is the calls between services in a window.
@@ -253,9 +257,10 @@ type GraphEdge struct {
 	ServerService string `json:"serverService"`
 	RequestCount  int64  `json:"requestCount"`
 	ErrorCount    int64  `json:"errorCount"`
-	P50Us         *int64 `json:"p50_us"`
-	P95Us         *int64 `json:"p95_us"`
-	P99Us         *int64 `json:"p99_us"`
+	// P50Us, P95Us and P99Us are microseconds.
+	P50Us *int64 `json:"p50Us"`
+	P95Us *int64 `json:"p95Us"`
+	P99Us *int64 `json:"p99Us"`
 }
 
 // Version is the build of the MoleSignal answering.
@@ -283,7 +288,8 @@ type Stream struct {
 type StreamField struct {
 	Name     string `json:"name"`
 	DataType string `json:"dataType"`
-	Indexed  bool   `json:"indexed"`
+	// IndexType is the index the field has: `none` when it has none.
+	IndexType string `json:"indexType"`
 }
 
 // MetricPage is a page of the metric catalog.
@@ -337,27 +343,31 @@ type FieldStats struct {
 	} `json:"top"`
 }
 
-// Annotation is a note on a span of time.
-type Annotation struct {
-	ID              string   `json:"id"`
-	Title           string   `json:"title"`
-	Description     *string  `json:"description"`
-	Tags            []string `json:"tags"`
-	TimeStartMicros int64    `json:"timeStartMicros"`
-	TimeEndMicros   int64    `json:"timeEndMicros"`
-	StreamName      *string  `json:"streamName"`
+// ChangeParams narrow `GET /api/v1/changes`: the window in epoch
+// microseconds, and the kinds, services and stream asked for.
+type ChangeParams struct {
+	From     int64
+	To       int64
+	Kinds    []string
+	Services []string
+	Stream   string
 }
 
-// Deployment is a change rolled out to a service.
-type Deployment struct {
-	ID          string  `json:"id"`
-	Kind        string  `json:"kind"`
-	Service     string  `json:"service"`
-	Environment string  `json:"environment"`
-	Version     string  `json:"version"`
-	Status      string  `json:"status"`
-	Description *string `json:"description"`
-	DeployedAt  int64   `json:"deployedAt"`
+// Change is one entry of the change list: a reported change, an annotation,
+// a version APM saw or a rule edit. Each part is set only when known.
+type Change struct {
+	ID          string   `json:"id"`
+	Kind        string   `json:"kind"`
+	At          int64    `json:"at"`
+	End         *int64   `json:"end"`
+	Service     string   `json:"service"`
+	Environment string   `json:"environment"`
+	Version     string   `json:"version"`
+	Status      string   `json:"status"`
+	Title       string   `json:"title"`
+	Description string   `json:"description"`
+	Tags        []string `json:"tags"`
+	Stream      string   `json:"stream"`
 }
 
 // Incident is an alert incident.

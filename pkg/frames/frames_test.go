@@ -191,7 +191,7 @@ func TestLogLinesFollowTheDataPlaneContract(t *testing.T) {
 func TestLogVolumeSplitsErrorsWhenItCan(t *testing.T) {
 	histogram := &molesignal.LogHistogram{
 		Split:   true,
-		Buckets: []molesignal.HistogramBucket{{StartMicros: 1790000000000000, Total: 10, Errors: 3}},
+		Buckets: []molesignal.HistogramBucket{{StartTime: 1790000000000000, Total: 10, Errors: 3}},
 	}
 
 	frames := LogVolume(histogram, "")
@@ -273,8 +273,8 @@ func TestServiceGraphSumsBucketsPerEdge(t *testing.T) {
 func TestREDReadsMeasuresPerSecondAndInMilliseconds(t *testing.T) {
 	errors := int64(6)
 	p95 := 40_000.0
-	red := &molesignal.RED{BucketMicros: 60_000_000, Buckets: []molesignal.REDBucket{
-		{StartMicros: 1790000000000000, Figures: molesignal.Figures{Requests: 120, Errors: &errors, P95Time: &p95}},
+	red := &molesignal.RED{BucketTime: 60_000_000, Buckets: []molesignal.REDBucket{
+		{StartTime: 1790000000000000, Figures: molesignal.Figures{Requests: 120, Errors: &errors, P95Time: &p95}},
 	}}
 
 	cases := map[string]float64{MeasureRate: 2, MeasureErrors: 0.1, MeasureErrorRatio: 0.05, MeasureP95: 40}

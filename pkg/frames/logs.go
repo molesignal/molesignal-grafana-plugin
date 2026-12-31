@@ -146,7 +146,7 @@ func LogVolume(histogram *molesignal.LogHistogram, executed string) data.Frames 
 	rest := make([]float64, 0, len(histogram.Buckets))
 
 	for _, bucket := range histogram.Buckets {
-		moments = append(moments, time.UnixMicro(bucket.StartMicros).UTC())
+		moments = append(moments, time.UnixMicro(bucket.StartTime).UTC())
 
 		if histogram.Split {
 			errors = append(errors, float64(bucket.Errors))

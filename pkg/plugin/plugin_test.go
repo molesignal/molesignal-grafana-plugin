@@ -355,3 +355,105 @@ func TestLookupsReadOneThingEach(t *testing.T) {
 		t.Errorf("no other API is reachable: %d", sent.status)
 	}
 }
+
+func TestAnnotationsReadTheChangeList(t *testing.T) {
+	fake, ds := newFake(t)
+	fake.on("/changes", `[
+		{"id":"a1","kind":"annotation","at":1793181600000000,"end":1793181660000000,"title":"migration","description":"schema v2","tags":["db"]},
+		{"id":"a2","kind":"annotation","at":1793181700000000,"title":"other","tags":["web"]}
+	]`)
+
+	response := run(t, ds, `{"queryType":"annotations","source":"annotations","stream":"app","tag":"db"}`)
+
+	if response.Error != nil {
+		t.Fatal(response.Error)
+	}
+
+	if query := fake.queries["/changes"][0]; !strings.Contains(query, "kinds=annotation") || !strings.Contains(query, "stream=app") {
+		t.Errorf("query %q", query)
+	}
+
+	frame := response.Frames[0]
+
+	if frame.Rows() != 1 {
+		t.Fatalf("rows %d", frame.Rows())
+	}
+
+	if title, _ := frame.Fields[2].ConcreteAt(0); title != "migration" {
+		t.Errorf("title %v", title)
+	}
+}
+
+func TestDeploymentsReadTheRolloutsOfTheChangeList(t *testing.T) {
+	fake, ds := newFake(t)
+	fake.on("/changes", `[{"id":"d1","kind":"deployment","at":1793181600000000,"service":"api","environment":"prod","version":"1.4.0","status":"succeeded"}]`)
+
+	response := run(t, ds, `{"queryType":"annotations","source":"deployments","service":"api"}`)
+
+	if response.Error != nil {
+		t.Fatal(response.Error)
+	}
+
+	query := fake.queries["/changes"][0]
+
+	if !strings.Contains(query, "kinds=deployment%2C") || !strings.Contains(query, "services=api") {
+		t.Errorf("query %q", query)
+	}
+
+	if title, _ := response.Frames[0].Fields[2].ConcreteAt(0); title != "api 1.4.0" {
+		t.Errorf("title %v", title)
+	}
+}
+
+func TestIncidentsReadTheIncidentListByWindowInMicroseconds(t *testing.T) {
+	fake, ds := newFake(t)
+	fake.on("/incidents", `[]`)
+
+	response := run(t, ds, `{"queryType":"annotations","source":"incidents"}`)
+
+	if response.Error != nil {
+		t.Fatal(response.Error)
+	}
+
+	query := fake.queries["/incidents"][0]
+
+	if !strings.Contains(query, "scope=all") || !strings.Contains(query, "window=") || strings.Contains(query, "windowSecs") {
+		t.Errorf("query %q", query)
+	}
+}
+
+func TestLogsVolumeAsksAndReadsBucketTimes(t *testing.T) {
+	fake, ds := newFake(t)
+	fake.on("/web/logs/histogram", `{"bucketTime":60000000,"originTime":1793181600000000,"buckets":[{"startTime":1793181600000000,"total":4,"errors":1}],"split":true}`)
+
+	response := run(t, ds, `{"queryType":"logs_volume","stream":"app"}`)
+
+	if response.Error != nil {
+		t.Fatal(response.Error)
+	}
+
+	body := fake.last("/web/logs/histogram")
+
+	if body["bucketTime"] == nil || body["originTime"] == nil || body["bucketMicros"] != nil {
+		t.Errorf("body %v", body)
+	}
+
+	if len(response.Frames) == 0 || response.Frames[0].Rows() != 1 {
+		t.Fatalf("frames %v", response.Frames)
+	}
+}
+
+func TestREDAsksForBucketTimes(t *testing.T) {
+	fake, ds := newFake(t)
+	fake.on("/web/traces/red", `{"bucketTime":60000000,"originTime":1793181600000000,"total":{"requests":0},"buckets":[],"latency":[]}`)
+
+	response := run(t, ds, `{"queryType":"red","measure":"rate"}`)
+
+	if response.Error != nil {
+		t.Fatal(response.Error)
+	}
+
+	if query := fake.queries["/web/traces/red"][0]; !strings.Contains(query, "bucketTime=") || !strings.Contains(query, "originTime=") {
+		t.Errorf("query %q", query)
+	}
+}

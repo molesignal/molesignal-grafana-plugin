@@ -42,7 +42,7 @@ func RED(red *molesignal.RED, measure, executed string) (*data.Frame, error) {
 		return nil, fmt.Errorf("unknown RED measure %q", measure)
 	}
 
-	return redSeries(red.Buckets, red.BucketMicros, measure, nil, measure, executed), nil
+	return redSeries(red.Buckets, red.BucketTime, measure, nil, measure, executed), nil
 }
 
 // REDBreakdown turns the RED figures of each value of a field into a series
@@ -62,7 +62,7 @@ func REDBreakdown(breakdown *molesignal.REDBreakdown, measure, executed string) 
 		}
 
 		labels := data.Labels{breakdown.Field: value}
-		frames = append(frames, redSeries(group.Series, breakdown.BucketMicros, measure, labels, value, executed))
+		frames = append(frames, redSeries(group.Series, breakdown.BucketTime, measure, labels, value, executed))
 	}
 
 	return frames, nil
@@ -79,7 +79,7 @@ func redSeries(buckets []molesignal.REDBucket, bucketMicros int64, measure strin
 	values := make([]*float64, 0, len(buckets))
 
 	for _, bucket := range buckets {
-		moments = append(moments, time.UnixMicro(bucket.StartMicros).UTC())
+		moments = append(moments, time.UnixMicro(bucket.StartTime).UTC())
 		values = append(values, figure(bucket.Figures, measure, seconds))
 	}
 

@@ -160,8 +160,8 @@ func redParams(query REDParams) url.Values {
 	params := url.Values{}
 	params.Set("from", strconv.FormatInt(query.From, 10))
 	params.Set("to", strconv.FormatInt(query.To, 10))
-	params.Set("bucketMicros", strconv.FormatInt(query.BucketMicros, 10))
-	params.Set("originMicros", strconv.FormatInt(query.OriginMicros, 10))
+	params.Set("bucketTime", strconv.FormatInt(query.BucketTime, 10))
+	params.Set("originTime", strconv.FormatInt(query.OriginTime, 10))
 	setNonEmpty(params, "expression", query.Expression)
 	setNonEmpty(params, "scope", query.Scope)
 
@@ -259,37 +259,23 @@ func (c *Client) Capability(ctx context.Context, language string) (json.RawMessa
 	return raw, nil
 }
 
-// Annotations reads the annotations of the window, narrowed by stream and tag.
-func (c *Client) Annotations(ctx context.Context, from, to int64, stream, tag string) ([]Annotation, error) {
+// Changes reads the changes of the window, the latest first: annotations,
+// reported changes, versions APM saw and rule edits, as the kinds ask.
+func (c *Client) Changes(ctx context.Context, query ChangeParams) ([]Change, error) {
 	params := url.Values{}
-	params.Set("from", strconv.FormatInt(from, 10))
-	params.Set("to", strconv.FormatInt(to, 10))
-	setNonEmpty(params, "stream", stream)
-	setNonEmpty(params, "tag", tag)
+	params.Set("from", strconv.FormatInt(query.From, 10))
+	params.Set("to", strconv.FormatInt(query.To, 10))
+	setNonEmpty(params, "kinds", strings.Join(query.Kinds, ","))
+	setNonEmpty(params, "services", strings.Join(query.Services, ","))
+	setNonEmpty(params, "stream", query.Stream)
 
-	var annotations []Annotation
+	var changes []Change
 
-	if err := c.get(ctx, "/annotations", params, &annotations); err != nil {
+	if err := c.get(ctx, "/changes", params, &changes); err != nil {
 		return nil, err
 	}
 
-	return annotations, nil
-}
-
-// Deployments reads the deployments of the window, of one service when named.
-func (c *Client) Deployments(ctx context.Context, from, to int64, service string) ([]Deployment, error) {
-	params := url.Values{}
-	params.Set("from", strconv.FormatInt(from, 10))
-	params.Set("to", strconv.FormatInt(to, 10))
-	setNonEmpty(params, "service", service)
-
-	var deployments []Deployment
-
-	if err := c.get(ctx, "/apm/deployments", params, &deployments); err != nil {
-		return nil, err
-	}
-
-	return deployments, nil
+	return changes, nil
 }
 
 // Incidents reads the incidents of the last `window`, the active ones
@@ -301,7 +287,7 @@ func (c *Client) Incidents(ctx context.Context, window time.Duration) ([]Inciden
 
 	var incidents []Incident
 
-	if err := c.get(ctx, "/alerts/incidents", params, &incidents); err != nil {
+	if err := c.get(ctx, "/incidents", params, &incidents); err != nil {
 		return nil, err
 	}
 

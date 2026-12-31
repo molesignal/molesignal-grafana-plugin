@@ -9,6 +9,7 @@ import (
 	"github.com/grafana/grafana-plugin-sdk-go/data"
 
 	"github.com/molesignal/molesignal-grafana-plugin/pkg/frames"
+	"github.com/molesignal/molesignal-grafana-plugin/pkg/molesignal"
 )
 
 // Incidents are read by how far back they opened: at least an hour, at most
@@ -18,6 +19,18 @@ const (
 	maxIncidentWindow = 365 * 24 * time.Hour
 )
 
+// rolloutKinds are the changes the deployments source marks: what pipelines
+// report and the versions APM saw a service start running.
+var rolloutKinds = []string{"deployment", "configuration", "feature_flag", "scaling", "infrastructure", "version"}
+
+func nonEmptyList(value string) []string {
+	if value == "" {
+		return nil
+	}
+
+	return []string{value}
+}
+
 // annotations reads the events a dashboard marks on its time axis:
 // MoleSignal's annotations, deployments or incidents.
 func (d *Datasource) annotations(ctx context.Context, r request) backend.DataResponse {
@@ -25,15 +38,25 @@ func (d *Datasource) annotations(ctx context.Context, r request) backend.DataRes
 
 	switch r.model.Source {
 	case "", "annotations":
-		annotations, err := d.client.Annotations(ctx, r.from(), r.to(), r.model.Stream, r.model.Tag)
+		annotations, err := d.client.Changes(ctx, molesignal.ChangeParams{
+			From:   r.from(),
+			To:     r.to(),
+			Kinds:  []string{"annotation"},
+			Stream: r.model.Stream,
+		})
 
 		if err != nil {
 			return failed(err)
 		}
 
-		events = frames.FromAnnotations(annotations)
+		events = frames.FromAnnotations(annotations, r.model.Tag)
 	case "deployments":
-		deployments, err := d.client.Deployments(ctx, r.from(), r.to(), r.model.Service)
+		deployments, err := d.client.Changes(ctx, molesignal.ChangeParams{
+			From:     r.from(),
+			To:       r.to(),
+			Kinds:    rolloutKinds,
+			Services: nonEmptyList(r.model.Service),
+		})
 
 		if err != nil {
 			return failed(err)

@@ -40,20 +40,21 @@ func AnnotationFrame(events []Event) *data.Frame {
 	return frame
 }
 
-// FromAnnotations reads MoleSignal's annotations as events.
-func FromAnnotations(annotations []molesignal.Annotation) []Event {
-	events := make([]Event, 0, len(annotations))
+// FromAnnotations reads MoleSignal's annotations as events, keeping those
+// with `tag` when one is named.
+func FromAnnotations(changes []molesignal.Change, tag string) []Event {
+	events := make([]Event, 0, len(changes))
 
-	for _, note := range annotations {
-		event := Event{Time: time.UnixMicro(note.TimeStartMicros).UTC(), Title: note.Title, Tags: note.Tags}
-
-		if note.TimeEndMicros > note.TimeStartMicros {
-			end := time.UnixMicro(note.TimeEndMicros).UTC()
-			event.End = &end
+	for _, note := range changes {
+		if tag != "" && !contains(note.Tags, tag) {
+			continue
 		}
 
-		if note.Description != nil {
-			event.Text = *note.Description
+		event := Event{Time: time.UnixMicro(note.At).UTC(), Title: note.Title, Text: note.Description, Tags: note.Tags}
+
+		if note.End != nil && *note.End > note.At {
+			end := time.UnixMicro(*note.End).UTC()
+			event.End = &end
 		}
 
 		events = append(events, event)
@@ -62,23 +63,29 @@ func FromAnnotations(annotations []molesignal.Annotation) []Event {
 	return events
 }
 
-// FromDeployments reads deployments as events, a moment each.
-func FromDeployments(deployments []molesignal.Deployment) []Event {
-	events := make([]Event, 0, len(deployments))
+// FromDeployments reads changes rolled out to services as events, a moment
+// each.
+func FromDeployments(changes []molesignal.Change) []Event {
+	events := make([]Event, 0, len(changes))
 
-	for _, deployment := range deployments {
-		title := fmt.Sprintf("%s %s", deployment.Service, deployment.Version)
-		text := strings.TrimSpace(strings.Join([]string{deployment.Environment, deployment.Status}, " · "))
+	for _, change := range changes {
+		title := strings.TrimSpace(fmt.Sprintf("%s %s", change.Service, change.Version))
 
-		if deployment.Description != nil && *deployment.Description != "" {
-			text += "\n" + *deployment.Description
+		if title == "" {
+			title = change.Title
+		}
+
+		text := strings.Join(nonEmpty(change.Kind, change.Environment, change.Status), " · ")
+
+		if change.Description != "" {
+			text += "\n" + change.Description
 		}
 
 		events = append(events, Event{
-			Time:  time.UnixMicro(deployment.DeployedAt).UTC(),
+			Time:  time.UnixMicro(change.At).UTC(),
 			Title: title,
 			Text:  text,
-			Tags:  nonEmpty("deployment", deployment.Service, deployment.Environment),
+			Tags:  nonEmpty(change.Kind, change.Service, change.Environment),
 		})
 	}
 
