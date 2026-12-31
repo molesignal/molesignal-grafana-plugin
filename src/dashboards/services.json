@@ -1,0 +1,293 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_MOLESIGNAL",
+      "label": "MoleSignal",
+      "description": "",
+      "type": "datasource",
+      "pluginId": "molesignal-datasource",
+      "pluginName": "MoleSignal"
+    }
+  ],
+  "__requires": [
+    {
+      "type": "datasource",
+      "id": "molesignal-datasource",
+      "name": "MoleSignal",
+      "version": "0.1.0"
+    }
+  ],
+  "uid": "molesignal-services",
+  "title": "MoleSignal · Services",
+  "description": "Requests, errors and duration of every service, read from MoleSignal's traces.",
+  "tags": [
+    "molesignal"
+  ],
+  "editable": true,
+  "graphTooltip": 1,
+  "schemaVersion": 39,
+  "version": 1,
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "refresh": "1m",
+  "templating": {
+    "list": [
+      {
+        "name": "filter",
+        "label": "Filter",
+        "type": "textbox",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "description": "A field query every panel narrows to, such as service.name = 'checkout'."
+      }
+    ]
+  },
+  "annotations": {
+    "list": [
+      {
+        "name": "Incidents",
+        "enable": true,
+        "iconColor": "red",
+        "datasource": {
+          "type": "molesignal-datasource",
+          "uid": "${DS_MOLESIGNAL}"
+        },
+        "target": {
+          "refId": "annotation",
+          "queryType": "annotations",
+          "source": "incidents"
+        }
+      },
+      {
+        "name": "Deployments",
+        "enable": true,
+        "iconColor": "blue",
+        "datasource": {
+          "type": "molesignal-datasource",
+          "uid": "${DS_MOLESIGNAL}"
+        },
+        "target": {
+          "refId": "annotation",
+          "queryType": "annotations",
+          "source": "deployments"
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Requests per second",
+      "type": "timeseries",
+      "datasource": {
+        "type": "molesignal-datasource",
+        "uid": "${DS_MOLESIGNAL}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "molesignal-datasource",
+            "uid": "${DS_MOLESIGNAL}"
+          },
+          "refId": "A",
+          "queryType": "red",
+          "measure": "rate",
+          "breakdown": "service.name",
+          "expr": "$filter"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Error ratio",
+      "type": "timeseries",
+      "datasource": {
+        "type": "molesignal-datasource",
+        "uid": "${DS_MOLESIGNAL}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "molesignal-datasource",
+            "uid": "${DS_MOLESIGNAL}"
+          },
+          "refId": "A",
+          "queryType": "red",
+          "measure": "error_ratio",
+          "breakdown": "service.name",
+          "expr": "$filter"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Duration p95",
+      "type": "timeseries",
+      "datasource": {
+        "type": "molesignal-datasource",
+        "uid": "${DS_MOLESIGNAL}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "molesignal-datasource",
+            "uid": "${DS_MOLESIGNAL}"
+          },
+          "refId": "A",
+          "queryType": "red",
+          "measure": "p95",
+          "breakdown": "service.name",
+          "expr": "$filter"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Service graph",
+      "type": "nodeGraph",
+      "datasource": {
+        "type": "molesignal-datasource",
+        "uid": "${DS_MOLESIGNAL}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "molesignal-datasource",
+            "uid": "${DS_MOLESIGNAL}"
+          },
+          "refId": "A",
+          "queryType": "service_graph"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Slowest traces",
+      "type": "table",
+      "datasource": {
+        "type": "molesignal-datasource",
+        "uid": "${DS_MOLESIGNAL}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 16
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "molesignal-datasource",
+            "uid": "${DS_MOLESIGNAL}"
+          },
+          "refId": "A",
+          "queryType": "trace_search",
+          "expr": "$filter",
+          "sort": "duration_desc",
+          "limit": 20
+        }
+      ]
+    }
+  ]
+}

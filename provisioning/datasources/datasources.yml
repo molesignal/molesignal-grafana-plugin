@@ -1,0 +1,19 @@
+apiVersion: 1
+
+# The datasource of the development Grafana and the e2e tests. Point it at a
+# MoleSignal with MOLESIGNAL_URL and MOLESIGNAL_TOKEN (the token of a service
+# account with the Viewer role); MOLESIGNAL_LOGS_STREAM names the logs stream.
+datasources:
+  - name: 'MoleSignal'
+    type: 'molesignal-datasource'
+    uid: 'molesignal'
+    access: proxy
+    isDefault: true
+    orgId: 1
+    version: 1
+    editable: true
+    url: '${MOLESIGNAL_URL}'
+    jsonData:
+      logsStream: '${MOLESIGNAL_LOGS_STREAM}'
+    secureJsonData:
+      apiToken: '${MOLESIGNAL_TOKEN}'

@@ -1,0 +1,165 @@
+{
+  "annotations": {
+    "deployments": "Deployments",
+    "incidents": "Incidents",
+    "notes": "Annotations",
+    "service-tooltip": "Only this service; every service when empty.",
+    "source": "Source",
+    "tag": "Tag"
+  },
+  "config": {
+    "clusters": {
+      "description": "Clusters every SQL and PromQL query reaches, comma separated; this cluster alone when empty.",
+      "label": "Federated clusters"
+    },
+    "concurrency": {
+      "label": "Queries at once"
+    },
+    "connection": {
+      "title": "Connection"
+    },
+    "fields": {
+      "description": "The fields holding the line, its level and its trace, as the stream names them.",
+      "label": "Log fields",
+      "level": "Level",
+      "message": "Line",
+      "trace": "Trace"
+    },
+    "logs-stream": {
+      "description": "The stream a new logs query starts on, and Explore's ad hoc filters read.",
+      "label": "Logs stream"
+    },
+    "queries": {
+      "title": "Queries"
+    },
+    "scrape": {
+      "description": "How often metrics arrive. $__rate_interval is four of them at least.",
+      "label": "Scrape interval"
+    },
+    "timeout": {
+      "label": "Timeout (seconds)"
+    },
+    "tls": {
+      "ca": "CA certificate",
+      "ca-description": "The certificate authority MoleSignal's certificate is signed by, in PEM.",
+      "ca-reset": "Replace the configured certificate",
+      "skip": "Skip TLS certificate verification",
+      "skip-description": "Only for a test instance with a self-signed certificate."
+    },
+    "token": {
+      "description": "In MoleSignal, open Identity & Access → Service accounts, create an account for Grafana with the Viewer role, and paste its token.",
+      "label": "API token"
+    },
+    "url": {
+      "description": "The address of MoleSignal, such as https://molesignal.example.com.",
+      "label": "URL"
+    },
+    "web-url": {
+      "description": "Where \"Open in MoleSignal\" links lead; the URL above when empty.",
+      "label": "MoleSignal web address"
+    }
+  },
+  "editor": {
+    "condition": {
+      "add": "Add",
+      "field": "Field",
+      "label": "Add a condition",
+      "operator": "Operator",
+      "value": "Value"
+    },
+    "graph": {
+      "all": "All services",
+      "service": "Service",
+      "service-tooltip": "Only the calls to and from this service; every call when empty."
+    },
+    "limit": "Row limit",
+    "promql": {
+      "exemplars": "Exemplars",
+      "format": "Format",
+      "instant": "Instant",
+      "legend": "Legend",
+      "legend-placeholder": "Auto",
+      "legend-tooltip": "Name each series: {{template}} stands for the value of a label.",
+      "min-step": "Min step",
+      "min-step-tooltip": "The finest step the query is read at, such as 30s.",
+      "range": "Range",
+      "table": "Table",
+      "time-series": "Time series",
+      "type": "Type"
+    },
+    "red": {
+      "all": "All spans",
+      "breakdown": "By",
+      "breakdown-tooltip": "A field to draw a series per value of, such as service.name.",
+      "entry": "Entry spans",
+      "error-ratio": "Error ratio",
+      "errors": "Errors per second",
+      "measure": "Measure",
+      "p50": "Duration p50",
+      "p95": "Duration p95",
+      "p99": "Duration p99",
+      "rate": "Requests per second",
+      "scope": "Requests",
+      "scope-tooltip": "Entry spans are where a service took a request in: server and consumer spans, and trace roots."
+    },
+    "sql": {
+      "format": "Format",
+      "logs": "Logs",
+      "stream-tooltip": "The stream the statement is planned against; the table after FROM when empty.",
+      "stream-type": "Stream type",
+      "table": "Table",
+      "time-series": "Time series"
+    },
+    "stream": {
+      "label": "Stream",
+      "placeholder": "Choose a stream"
+    },
+    "stream-type": {
+      "logs": "Logs",
+      "metrics": "Metrics",
+      "traces": "Traces"
+    },
+    "trace": {
+      "id": "Trace ID",
+      "sort": {
+        "duration-asc": "Shortest",
+        "duration-desc": "Longest",
+        "earliest": "Earliest",
+        "errors": "Most errors",
+        "label": "Order",
+        "latest": "Latest",
+        "spans": "Most spans"
+      }
+    },
+    "type": {
+      "graph": "The calls between services",
+      "graph-label": "Service graph",
+      "logs": "Records of a logs stream",
+      "logs-label": "Logs",
+      "promql": "Metrics with PromQL",
+      "red": "Rate, errors and duration of requests",
+      "search": "The traces a query matches",
+      "search-label": "Trace search",
+      "sql": "SQL over any stream",
+      "trace": "One trace by its ID",
+      "trace-label": "Trace"
+    }
+  },
+  "variables": {
+    "field-values": "Field values",
+    "field-values-description": "The commonest values of a field of a logs stream",
+    "fields": "Fields",
+    "fields-description": "The fields of a stream",
+    "kind": "List",
+    "label": "Label",
+    "label-values": "Label values",
+    "label-values-description": "The values of a label of a metric",
+    "metric": "Metric",
+    "metric-filter": "Only metrics whose names contain this.",
+    "metrics": "Metrics",
+    "metrics-description": "Metric names",
+    "sql-description": "The first column of a statement",
+    "streams": "Streams",
+    "streams-description": "The streams of a type"
+  }
+}

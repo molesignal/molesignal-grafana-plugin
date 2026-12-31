@@ -1,0 +1,165 @@
+{
+  "annotations": {
+    "deployments": "部署",
+    "incidents": "事件",
+    "notes": "注解",
+    "service-tooltip": "只看这个服务；为空时看所有服务。",
+    "source": "来源",
+    "tag": "标签"
+  },
+  "config": {
+    "clusters": {
+      "description": "每个 SQL 和 PromQL 查询都会查询的集群，用逗号分隔；为空时只查本集群。",
+      "label": "联邦集群"
+    },
+    "concurrency": {
+      "label": "同时执行的查询数"
+    },
+    "connection": {
+      "title": "连接"
+    },
+    "fields": {
+      "description": "保存日志正文、级别和链路 ID 的字段，使用数据流中的字段名。",
+      "label": "日志字段",
+      "level": "级别",
+      "message": "正文",
+      "trace": "链路"
+    },
+    "logs-stream": {
+      "description": "新建日志查询默认使用的数据流，Explore 的临时过滤也从它读取字段。",
+      "label": "日志数据流"
+    },
+    "queries": {
+      "title": "查询"
+    },
+    "scrape": {
+      "description": "指标上报的间隔。$__rate_interval 至少是它的 4 倍。",
+      "label": "采集间隔"
+    },
+    "timeout": {
+      "label": "超时（秒）"
+    },
+    "tls": {
+      "ca": "CA 证书",
+      "ca-description": "签发 MoleSignal 证书的证书颁发机构，PEM 格式。",
+      "ca-reset": "替换已配置的证书",
+      "skip": "跳过 TLS 证书校验",
+      "skip-description": "只用于使用自签名证书的测试实例。"
+    },
+    "token": {
+      "description": "在 MoleSignal 打开 身份与访问 → 服务账号，为 Grafana 创建一个 Viewer 角色的服务账号，粘贴它的 Token。",
+      "label": "API Token"
+    },
+    "url": {
+      "description": "MoleSignal 的地址，例如 https://molesignal.example.com。",
+      "label": "URL"
+    },
+    "web-url": {
+      "description": "Open in MoleSignal 链接指向的地址；为空时使用上面的 URL。",
+      "label": "MoleSignal 网页地址"
+    }
+  },
+  "editor": {
+    "condition": {
+      "add": "添加",
+      "field": "字段",
+      "label": "添加条件",
+      "operator": "运算符",
+      "value": "值"
+    },
+    "graph": {
+      "all": "所有服务",
+      "service": "服务",
+      "service-tooltip": "只看进出这个服务的调用；为空时看所有调用。"
+    },
+    "limit": "行数上限",
+    "promql": {
+      "exemplars": "Exemplar",
+      "format": "格式",
+      "instant": "Instant",
+      "legend": "图例",
+      "legend-placeholder": "自动",
+      "legend-tooltip": "为每条序列命名：{{template}} 代表某个标签的值。",
+      "min-step": "最小步长",
+      "min-step-tooltip": "查询使用的最小步长，例如 30s。",
+      "range": "Range",
+      "table": "表格",
+      "time-series": "时间序列",
+      "type": "类型"
+    },
+    "red": {
+      "all": "所有 Span",
+      "breakdown": "拆分",
+      "breakdown-tooltip": "按这个字段的每个取值各画一条序列，例如 service.name。",
+      "entry": "入口 Span",
+      "error-ratio": "错误率",
+      "errors": "每秒错误数",
+      "measure": "指标",
+      "p50": "耗时 p50",
+      "p95": "耗时 p95",
+      "p99": "耗时 p99",
+      "rate": "每秒请求数",
+      "scope": "请求",
+      "scope-tooltip": "入口 Span 是服务接收请求的地方：server 和 consumer Span，以及链路的根 Span。"
+    },
+    "sql": {
+      "format": "格式",
+      "logs": "日志",
+      "stream-tooltip": "规划语句时使用的数据流；为空时使用 FROM 后面的表。",
+      "stream-type": "数据流类型",
+      "table": "表格",
+      "time-series": "时间序列"
+    },
+    "stream": {
+      "label": "数据流",
+      "placeholder": "选择数据流"
+    },
+    "stream-type": {
+      "logs": "日志",
+      "metrics": "指标",
+      "traces": "链路"
+    },
+    "trace": {
+      "id": "Trace ID",
+      "sort": {
+        "duration-asc": "耗时最短",
+        "duration-desc": "耗时最长",
+        "earliest": "最早",
+        "errors": "错误最多",
+        "label": "排序",
+        "latest": "最新",
+        "spans": "Span 最多"
+      }
+    },
+    "type": {
+      "graph": "服务之间的调用",
+      "graph-label": "服务拓扑",
+      "logs": "日志数据流中的记录",
+      "logs-label": "日志",
+      "promql": "用 PromQL 查询指标",
+      "red": "请求的速率、错误和耗时",
+      "search": "查询匹配的链路",
+      "search-label": "链路搜索",
+      "sql": "用 SQL 查询任意数据流",
+      "trace": "按 ID 查看一条链路",
+      "trace-label": "链路"
+    }
+  },
+  "variables": {
+    "field-values": "字段取值",
+    "field-values-description": "日志数据流中某个字段最常见的取值",
+    "fields": "字段",
+    "fields-description": "数据流的字段",
+    "kind": "列出",
+    "label": "标签",
+    "label-values": "标签取值",
+    "label-values-description": "某个指标的某个标签的取值",
+    "metric": "指标",
+    "metric-filter": "只列出名称包含这段文字的指标。",
+    "metrics": "指标",
+    "metrics-description": "指标名",
+    "sql-description": "语句结果的第一列",
+    "streams": "数据流",
+    "streams-description": "某种类型的数据流"
+  }
+}

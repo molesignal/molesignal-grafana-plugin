@@ -1,0 +1,67 @@
+{
+  "$schema": "https://raw.githubusercontent.com/grafana/grafana/main/docs/sources/developers/plugins/plugin.schema.json",
+  "type": "datasource",
+  "name": "MoleSignal",
+  "id": "molesignal-datasource",
+  "metrics": true,
+  "logs": true,
+  "tracing": true,
+  "annotations": true,
+  "alerting": true,
+  "backend": true,
+  "executable": "gpx_molesignal",
+  "languages": [
+    "en-US",
+    "zh-Hans"
+  ],
+  "info": {
+    "description": "Query MoleSignal metrics with PromQL, logs and traces with its field query, and any stream with SQL.",
+    "author": {
+      "name": "MoleSignal Authors",
+      "url": "https://github.com/molesignal"
+    },
+    "keywords": [
+      "datasource",
+      "molesignal",
+      "observability",
+      "logs",
+      "traces",
+      "metrics",
+      "promql",
+      "sql"
+    ],
+    "logos": {
+      "small": "img/logo.svg",
+      "large": "img/logo.svg"
+    },
+    "links": [
+      {
+        "name": "Source",
+        "url": "https://github.com/molesignal/molesignal-grafana-plugin"
+      },
+      {
+        "name": "MoleSignal",
+        "url": "https://github.com/molesignal/molesignal"
+      }
+    ],
+    "screenshots": [],
+    "version": "%VERSION%",
+    "updated": "%TODAY%"
+  },
+  "includes": [
+    {
+      "type": "dashboard",
+      "name": "MoleSignal · Services",
+      "path": "dashboards/services.json"
+    },
+    {
+      "type": "dashboard",
+      "name": "MoleSignal · Logs",
+      "path": "dashboards/logs.json"
+    }
+  ],
+  "dependencies": {
+    "grafanaDependency": ">=12.3.0",
+    "plugins": []
+  }
+}
