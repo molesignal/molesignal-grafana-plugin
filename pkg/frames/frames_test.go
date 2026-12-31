@@ -102,7 +102,7 @@ func TestTableTypesColumnsByTheirValues(t *testing.T) {
 		data.FieldTypeNullableString,
 		data.FieldTypeNullableFloat64,
 		data.FieldTypeNullableBool,
-		data.FieldTypeNullableJSON,
+		data.FieldTypeJSON,
 		data.FieldTypeNullableString,
 	}
 

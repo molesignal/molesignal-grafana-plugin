@@ -27,20 +27,20 @@ func statusOf(err error) backend.Status {
 		return backend.StatusTimeout
 	}
 
-	switch status := molesignal.StatusOf(err); {
-	case status == 0:
+	switch molesignal.StatusOf(err) {
+	case 0:
 		return backend.StatusBadGateway
-	case status == http.StatusBadRequest, status == http.StatusUnprocessableEntity, status == http.StatusAccepted:
+	case http.StatusBadRequest, http.StatusUnprocessableEntity, http.StatusAccepted:
 		return backend.StatusBadRequest
-	case status == http.StatusUnauthorized:
+	case http.StatusUnauthorized:
 		return backend.StatusUnauthorized
-	case status == http.StatusForbidden:
+	case http.StatusForbidden:
 		return backend.StatusForbidden
-	case status == http.StatusNotFound:
+	case http.StatusNotFound:
 		return backend.StatusNotFound
-	case status == http.StatusTooManyRequests:
+	case http.StatusTooManyRequests:
 		return backend.StatusTooManyRequests
-	case status == http.StatusGatewayTimeout:
+	case http.StatusGatewayTimeout:
 		return backend.StatusTimeout
 	default:
 		return backend.StatusBadGateway

@@ -129,14 +129,12 @@ func column(name string, at int, rows [][]any) *data.Field {
 
 		return data.NewField(name, nil, values)
 	case kindJSON:
-		values := make([]*json.RawMessage, len(rows))
+		// A missing value is JSON `null`: a JSON field needs no nullable type.
+		values := make([]json.RawMessage, len(rows))
 
 		for row := range rows {
-			if value := cell(rows, row, at); value != nil {
-				raw, _ := json.Marshal(value)
-				message := json.RawMessage(raw)
-				values[row] = &message
-			}
+			raw, _ := json.Marshal(cell(rows, row, at))
+			values[row] = raw
 		}
 
 		return data.NewField(name, nil, values)
