@@ -18,7 +18,7 @@ test('a logs query shows the stream picker', async ({ panelEditPage, readProvisi
   await panelEditPage.datasource.set(ds.name);
 
   const row = panelEditPage.getQueryEditorRow('A');
-  await row.getByText('Logs', { exact: true }).click();
+  await row.getByRole('radio', { name: 'Logs', exact: true }).check();
 
   await expect(row.getByLabel('Stream')).toBeVisible();
 });
@@ -41,7 +41,7 @@ test('a logs query draws log lines in Explore', async ({ explorePage, readProvis
   await explorePage.datasource.set(ds.name);
 
   const row = explorePage.getQueryEditorRow('A');
-  await row.getByText('Logs', { exact: true }).click();
+  await row.getByRole('radio', { name: 'Logs', exact: true }).check();
 
   await expect(explorePage.runQuery()).toBeOK();
 });
